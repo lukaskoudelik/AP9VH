@@ -6,7 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
+    path: Assets/_TurtleRush/Scenes/MainMenu.unity
+    guid: fe21f09330401044cb3fa199789ea8cf
+  - enabled: 1
+    path: Assets/_TurtleRush/Scenes/Track01_Nature.unity
+    guid: 342a300c6df7dc24b92ecdde74a04d90
+  - enabled: 0
+    path: Assets/_TurtleRush/Scenes/Track01.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

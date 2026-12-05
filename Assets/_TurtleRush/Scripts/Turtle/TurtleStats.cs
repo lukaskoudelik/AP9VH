@@ -1,9 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Data jedné želvy (rychlost, zrychlení, ovládání...).
-/// Vytvoření: pravý klik v Projectu > Create > Turtle Rush > Turtle Stats.
-/// Každá želva = jeden asset, takže se postavy dají snadno balancovat bez zásahu do kódu.
+/// Data jedné želvy (rychlost, zrychlení, ovládání, skok, efekty...).
+/// AI soupeři mají vlastní assety (Create > Turtle Rush > Turtle Stats), hráčova postava
+/// se skládá za běhu z TurtleCatalog podle zvolené postavy a vylepšení.
 /// </summary>
 [CreateAssetMenu(fileName = "NewTurtleStats", menuName = "Turtle Rush/Turtle Stats")]
 public class TurtleStats : ScriptableObject
@@ -29,6 +29,20 @@ public class TurtleStats : ScriptableObject
     public float handling = 120f;
     [Tooltip("0 = při nárazu silně odskočí, 1 = náraz skoro nevadí.")]
     [Range(0f, 1f)] public float stability = 0.5f;
+
+    [Header("Skok")]
     [Tooltip("Rychlost výskoku (m/s).")]
     public float jumpForce = 6f;
+    [Tooltip("Rychlost vpřed během skoku (1 = celá, 0.3 = krátký poskok). Po dopadu se rychlost vrátí.")]
+    [Range(0.1f, 1f)] public float jumpForwardFactor = 1f;
+
+    [Header("Efekty")]
+    [Tooltip("Násobek délky zrychlení (jahoda). Větší = déle.")]
+    public float boostDurationMultiplier = 1f;
+    [Tooltip("Násobek délky zpomalení (bahno). Menší = kratší.")]
+    public float slowDurationMultiplier = 1f;
+
+    [Header("Speciální")]
+    [Tooltip("Prorazí překážky (poleno a další ISmashable) bez zpomalení.")]
+    public bool smashLogs;
 }

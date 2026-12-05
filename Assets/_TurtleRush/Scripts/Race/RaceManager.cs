@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Splines;
 
 public enum RaceState { Countdown, Racing, Finished }
 
@@ -80,6 +81,7 @@ public class RaceManager : MonoBehaviour
         }
         if (Player == null) Debug.LogWarning("RaceManager: žádný závodník nemá zaškrtnuté isPlayer.", this);
 
+        InitTrack();
         StartCoroutine(CountdownRoutine());
     }
 
@@ -100,6 +102,72 @@ public class RaceManager : MonoBehaviour
     void Update()
     {
         if (State != RaceState.Countdown) RaceTime += Time.deltaTime;
+        TrackProgress();
+    }
+
+    // ------------------------------------------------------------------ sledování postupu po trati
+    // Checkpoint se započítá i bez průjezdu branou (zkratka trávou, vysoký skok): podle polohy
+    // závodníka na křivce trati se pozná, že bod checkpointu minul.
+    Vector3[] trackPts;
+    float trackStep, trackLength;
+    float[] checkpointDist;
+    readonly Dictionary<RacerProgress, (int idx, float dist)> trackState = new Dictionary<RacerProgress, (int, float)>();
+
+    void InitTrack()
+    {
+        var info = FindFirstObjectByType<TrackInfo>();
+        var spline = info != null ? info.GetComponent<SplineContainer>() : null;
+        if (spline == null || checkpoints.Count == 0) return;
+        trackLength = spline.CalculateLength();
+        int n = Mathf.Max(64, Mathf.CeilToInt(trackLength));
+        trackStep = trackLength / n;
+        trackPts = new Vector3[n];
+        for (int i = 0; i < n; i++) trackPts[i] = (Vector3)spline.EvaluatePosition((float)i / n);
+        checkpointDist = new float[checkpoints.Count];
+        for (int k = 0; k < checkpoints.Count; k++)
+            checkpointDist[k] = checkpoints[k] != null ? Nearest(checkpoints[k].transform.position, -1) * trackStep : 0f;
+    }
+
+    int Nearest(Vector3 p, int around)
+    {
+        int n = trackPts.Length, best = 0; float bd = float.MaxValue;
+        int from = around < 0 ? 0 : around - 30, to = around < 0 ? n - 1 : around + 30;
+        for (int i = from; i <= to; i++)
+        {
+            int j = ((i % n) + n) % n;
+            float dx = trackPts[j].x - p.x, dz = trackPts[j].z - p.z;
+            float d = dx * dx + dz * dz;
+            if (d < bd) { bd = d; best = j; }
+        }
+        return best;
+    }
+
+    float Wrap(float d) => Mathf.Repeat(d + trackLength / 2f, trackLength) - trackLength / 2f;
+
+    void TrackProgress()
+    {
+        if (trackPts == null || State == RaceState.Countdown) return;
+        foreach (RacerProgress r in Racers)
+        {
+            if (r == null || r.finished) continue;
+            int around = trackState.TryGetValue(r, out var st) ? st.idx : -1;
+            int idx = Nearest(r.transform.position, around);
+            float d = idx * trackStep;
+            if (around >= 0)
+            {
+                float delta = Wrap(d - st.dist);
+                // normální jízda vpřed (ne teleport): zkontrolovat, jestli nepřejel další checkpoint
+                for (int guard = 0; guard < checkpoints.Count && delta > 0f && delta < 60f && !r.finished; guard++)
+                {
+                    int next = r.nextCheckpoint;
+                    float toCp = Wrap(checkpointDist[next] - st.dist);
+                    if (toCp <= 0f || toCp > delta) break;
+                    OnCheckpointPassed(r, checkpoints[next]);
+                    if (r.nextCheckpoint == next) break; // nezapočítalo se (např. odpočet)
+                }
+            }
+            trackState[r] = (idx, d);
+        }
     }
 
     /// <summary>Volá Checkpoint, když jím projede závodník.</summary>
@@ -133,6 +201,8 @@ public class RaceManager : MonoBehaviour
                      + racer.collectedPoints;
 
         ProgressManager.AddPoints(points);
+        if (position == 1) ProgressManager.AddWin(trackId);
+        ProgressManager.TrySetBestPlace(trackId, position);
         bool newBest = ProgressManager.TrySetBestTime(trackId, racer.finishTime);
 
         bool unlocked = false;
@@ -154,16 +224,30 @@ public class RaceManager : MonoBehaviour
         });
     }
 
-    /// <summary>Aktuální pořadí všech závodníků (1. místo první).</summary>
+    readonly List<RacerProgress> standings = new List<RacerProgress>();
+    int standingsFrame = -1;
+    Comparison<RacerProgress> standingsComparer;
+
+    /// <summary>Aktuální pořadí všech závodníků (1. místo první). Počítá se jednou za snímek, bez alokací.</summary>
     public List<RacerProgress> GetStandings()
     {
-        return Racers
-            .OrderByDescending(r => r.finished)
-            .ThenBy(r => r.finished ? r.finishTime : 0f)
-            .ThenByDescending(r => r.currentLap)
-            .ThenByDescending(CheckpointsPassedThisLap)
-            .ThenBy(DistanceToNextCheckpoint)
-            .ToList();
+        if (standingsFrame == Time.frameCount) return standings;
+        standingsFrame = Time.frameCount;
+        if (standingsComparer == null) standingsComparer = CompareRacers;
+        standings.Clear();
+        standings.AddRange(Racers);
+        standings.Sort(standingsComparer);
+        return standings;
+    }
+
+    int CompareRacers(RacerProgress a, RacerProgress b)
+    {
+        if (a.finished != b.finished) return a.finished ? -1 : 1;
+        if (a.finished) return a.finishTime.CompareTo(b.finishTime);
+        if (a.currentLap != b.currentLap) return b.currentLap.CompareTo(a.currentLap);
+        int ca = CheckpointsPassedThisLap(a), cb = CheckpointsPassedThisLap(b);
+        if (ca != cb) return cb.CompareTo(ca);
+        return DistanceToNextCheckpoint(a).CompareTo(DistanceToNextCheckpoint(b));
     }
 
     public int GetPosition(RacerProgress racer) => GetStandings().IndexOf(racer) + 1;
@@ -179,6 +263,7 @@ public class RaceManager : MonoBehaviour
     /// <summary>Vrátí závodníka na poslední projetý checkpoint (nebo na start).</summary>
     public void RespawnRacer(RacerProgress racer)
     {
+        trackState.Remove(racer); // po přesunu hledat pozici na trati znovu
         if (racer.lastCheckpoint != null)
             racer.Controller.Respawn(racer.lastCheckpoint.RespawnPosition, racer.lastCheckpoint.RespawnRotation);
         else

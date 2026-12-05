@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57efba26d0dbd014abc6bd56fd04fe05, type: 3}
+  m_Name: TurtleCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::TurtleCatalog
+  characters:
+  - id: classic
+    displayName: Classic
+    description: "A balanced all-rounder. Decent speed, solid jump \u2013 nothing
+      catches it off guard."
+    price: 0
+    ability: 
+    scale: 1
+    models:
+    - {fileID: 7570784333852089956, guid: 8fd29f1bce9c6f8489be8922c28de128, type: 3}
+    - {fileID: 311581197340706283, guid: e518743af6605f04eace0078484b7506, type: 3}
+    - {fileID: 1604080694184755913, guid: 13a40174f2308304195bcc26c26a6226, type: 3}
+    maxSpeed: 17
+    acceleration: 12
+    handling: 85
+    stability: 0.5
+    jumpForce: 6
+    jumpForwardFactor: 1
+    boostDuration: 1
+    slowDuration: 1
+    smashLogs: 0
+    speedPerLevel: 0.05
+    jumpPerLevel: 0.06
+    boostPerLevel: 0.1
+    slowPerLevel: 0.25
+    upgradeCosts: 3c0000006e000000aa000000fa000000
+  - id: small
+    displayName: Small
+    description: 'Tiny and nimble: faster and more agile, but it only hops low and
+      short.'
+    price: 500
+    ability: "short hop \u2013 clears logs, not puddles"
+    scale: 0.8
+    models:
+    - {fileID: 2860883018424930509, guid: ce22f2ce242a0ca4a9b8a5e86a278e72, type: 3}
+    - {fileID: 6499977666867022836, guid: a9769f9134dfe564ca9266d49f319629, type: 3}
+    - {fileID: 4928718125793410682, guid: 27097dcfa74c3034ab5157cfeadca66c, type: 3}
+    maxSpeed: 18.3
+    acceleration: 15
+    handling: 100
+    stability: 0.25
+    jumpForce: 4.2
+    jumpForwardFactor: 0.3
+    boostDuration: 1
+    slowDuration: 1
+    smashLogs: 0
+    speedPerLevel: 0.05
+    jumpPerLevel: 0.03
+    boostPerLevel: 0.1
+    slowPerLevel: 0.25
+    upgradeCosts: 3c0000006e000000aa000000fa000000
+  - id: strong
+    displayName: Strong
+    description: Heavy knobbly armour. Slower start, but the best jump and the biggest
+      speed gain from upgrades.
+    price: 800
+    ability: smashes through obstacles
+    scale: 1.15
+    models:
+    - {fileID: 1165718941533601185, guid: fe65cfee0438c93459bb30156a617e84, type: 3}
+    - {fileID: 579794386913829824, guid: 7a1d0c30519a70d44b0e4d0e07929bb0, type: 3}
+    - {fileID: 3436541270827857382, guid: 570c5b07f959ac344bdb9a864d53685c, type: 3}
+    maxSpeed: 16.3
+    acceleration: 10
+    handling: 75
+    stability: 0.95
+    jumpForce: 7
+    jumpForwardFactor: 1
+    boostDuration: 1
+    slowDuration: 1
+    smashLogs: 1
+    speedPerLevel: 0.065
+    jumpPerLevel: 0.06
+    boostPerLevel: 0.1
+    slowPerLevel: 0.25
+    upgradeCosts: 4600000082000000c80000002c010000
+  skins:
+  - id: green
+    displayName: Green
+    price: 0
+    swatch: {r: 0.45, g: 0.62, b: 0.3, a: 1}
+  - id: desert
+    displayName: Desert
+    price: 300
+    swatch: {r: 0.85, g: 0.62, b: 0.32, a: 1}
+  - id: dark
+    displayName: Dark
+    price: 300
+    swatch: {r: 0.3, g: 0.34, b: 0.32, a: 1}
+  tracks:
+  - id: Track01
+    displayName: Meadow Run
+    description: A winding dirt path through meadows and fields, past the river with two wooden bridges.
+    sceneName: Track01_Nature
+    price: 0
+    requiresWinOn: 
+    color: {r: 0.33, g: 0.62, b: 0.3, a: 1}
+  - id: Track02
+    displayName: Swamp Trail
+    description: Wetlands full of mud and boardwalks. Rivals here are noticeably
+      faster.
+    sceneName: Track02_Swamp
+    price: 1000
+    requiresWinOn: Track01
+    color: {r: 0.25, g: 0.5, b: 0.5, a: 1}
+  - id: Track03
+    displayName: Mountain Pass
+    description: Rocks, hairpins and jumps over ravines. Only for the best turtles.
+    sceneName: Track03_Mountains
+    price: 1500
+    requiresWinOn: Track02
+    color: {r: 0.42, g: 0.46, b: 0.6, a: 1}

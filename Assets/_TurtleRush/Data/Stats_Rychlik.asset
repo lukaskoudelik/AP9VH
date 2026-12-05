@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19507bb19273b5d428453617afb7e2a0, type: 3}
+  m_Name: Stats_Rychlik
+  m_EditorClassIdentifier: Assembly-CSharp::TurtleStats
+  turtleName: "Rychl\xEDk"
+  description: "Nejvy\u0161\u0161\xED rychlost, ale h\u016F\u0159 se ovl\xE1d\xE1
+    a p\u0159i n\xE1razu odsko\u010D\xED."
+  maxSpeed: 20.5
+  reverseSpeed: 6
+  acceleration: 11
+  deceleration: 8
+  brakeForce: 25
+  handling: 75
+  stability: 0.3
+  jumpForce: 6
